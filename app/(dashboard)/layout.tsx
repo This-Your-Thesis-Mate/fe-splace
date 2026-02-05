@@ -1,0 +1,146 @@
+"use client"
+
+import React from "react"
+
+import { useEffect, useState } from "react"
+import { useRouter, usePathname } from "next/navigation"
+import Link from "next/link"
+import {
+  Building2,
+  Home,
+  Key,
+  Wallet,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  Plus,
+} from "lucide-react"
+
+import { useAuth } from "@/lib/auth-context"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
+
+const navItems = [
+  { href: "/dashboard", label: "Dashboard", icon: Home },
+  { href: "/dashboard/tenants", label: "Tenant Saya", icon: Building2 },
+  { href: "/dashboard/api-keys", label: "API Keys", icon: Key },
+  { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
+  { href: "/dashboard/settings", label: "Pengaturan", icon: Settings },
+]
+
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const { user, logout, isAuthenticated, isLoading } = useAuth()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [isAuthenticated, isLoading, router])
+
+  const handleLogout = () => {
+    logout()
+    router.push("/login")
+  }
+
+  const NavContent = () => (
+    <div className="flex h-full flex-col">
+      <div className="flex h-16 items-center gap-2 border-b px-4">
+        <Building2 className="h-6 w-6 text-primary" />
+        <span className="font-semibold text-lg">Multi-Tenant</span>
+      </div>
+      <nav className="flex-1 space-y-1 p-4">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setSidebarOpen(false)}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              pathname === item.href
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+          >
+            <item.icon className="h-4 w-4" />
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="border-t p-4">
+        <div className="mb-3 px-3">
+          <p className="text-sm font-medium truncate">{user?.name}</p>
+          <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+        </div>
+        <Button
+          variant="ghost"
+          className="w-full justify-start text-muted-foreground"
+          onClick={handleLogout}
+        >
+          <LogOut className="mr-2 h-4 w-4" />
+          Keluar
+        </Button>
+      </div>
+    </div>
+  )
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
+        <div className="flex flex-col items-center gap-4">
+          <Building2 className="h-10 w-10 text-primary animate-pulse" />
+          <p className="text-muted-foreground">Memuat...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return null
+  }
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      {/* Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 border-r bg-background lg:block">
+        <NavContent />
+      </aside>
+
+      {/* Mobile Header */}
+      <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b bg-background px-4 lg:hidden">
+        <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon">
+              <Menu className="h-5 w-5" />
+              <span className="sr-only">Toggle menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-64 p-0">
+            <NavContent />
+          </SheetContent>
+        </Sheet>
+        <div className="flex items-center gap-2">
+          <Building2 className="h-5 w-5 text-primary" />
+          <span className="font-semibold">Multi-Tenant</span>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="lg:pl-64">
+        <div className="container mx-auto p-4 lg:p-6">{children}</div>
+      </main>
+    </div>
+  )
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return <DashboardLayoutContent>{children}</DashboardLayoutContent>
+}

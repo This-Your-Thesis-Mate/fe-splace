@@ -1,0 +1,395 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import {
+  Layers,
+  Plus,
+  Pencil,
+  Trash2,
+  MoreHorizontal,
+  Loader2,
+  Search,
+} from "lucide-react"
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { type Feature } from "@/lib/types"
+import { getAllFeatures, createFeature, updateFeature, deleteFeature as deleteFeatureApi } from '@/lib/api-client'
+
+export default function AdminFeaturesPage() {
+  const [features, setFeatures] = useState<Feature[]>([])
+  const [searchTerm, setSearchTerm] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const [isFetching, setIsFetching] = useState(true)
+  const [createDialogOpen, setCreateDialogOpen] = useState(false)
+  const [editFeature, setEditFeature] = useState<Feature | null>(null)
+  const [deleteFeature, setDeleteFeature] = useState<Feature | null>(null)
+
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+  })
+
+  useEffect(() => {
+    fetchFeatures()
+  }, [])
+
+  const fetchFeatures = async () => {
+    try {
+      setIsFetching(true)
+      const data = await getAllFeatures()
+      setFeatures(data)
+    } catch (error) {
+      console.error('Failed to fetch features:', error)
+    } finally {
+      setIsFetching(false)
+    }
+  }
+
+  const filteredFeatures = features.filter(
+    (feature) =>
+      feature.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      feature.description.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const handleCreate = async () => {
+    try {
+      setIsLoading(true)
+      await createFeature({ name: formData.name, description: formData.description })
+      setFormData({ name: "", description: "" })
+      setCreateDialogOpen(false)
+      await fetchFeatures()
+    } catch (error) {
+      console.error('Failed to create feature:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleEdit = async () => {
+    if (!editFeature) return
+    try {
+      setIsLoading(true)
+      await updateFeature(editFeature.id, { name: formData.name, description: formData.description })
+      setEditFeature(null)
+      setFormData({ name: "", description: "" })
+      await fetchFeatures()
+    } catch (error) {
+      console.error('Failed to edit feature:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!deleteFeature) return
+    try {
+      setIsLoading(true)
+      await deleteFeatureApi(deleteFeature.id)
+      setDeleteFeature(null)
+      await fetchFeatures()
+    } catch (error) {
+      console.error('Failed to delete feature:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const openEditDialog = (feature: Feature) => {
+    setEditFeature(feature)
+    setFormData({ name: feature.name, description: feature.description })
+  }
+
+  const totalSubscriptions = features.reduce((sum, f) => sum + f.subscriptionCount, 0)
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Feature Management</h1>
+          <p className="text-muted-foreground">
+            Manage features available to tenants
+          </p>
+        </div>
+        <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Add Feature
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Feature</DialogTitle>
+              <DialogDescription>
+                Create a new feature that can be used by tenants
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Feature Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, name: e.target.value }))
+                  }
+                  placeholder="Example: Advanced Analytics"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  placeholder="Brief description of this feature"
+                  rows={3}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleCreate} disabled={isLoading || !formData.name}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Stats */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Features</CardTitle>
+            <Layers className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{isFetching ? "-" : features.length}</div>
+            <p className="text-xs text-muted-foreground">features available</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Subscriptions</CardTitle>
+            <Layers className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{isFetching ? "-" : totalSubscriptions}</div>
+            <p className="text-xs text-muted-foreground">feature usage</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Average Usage</CardTitle>
+            <Layers className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {isFetching ? "-" : (features.length > 0 ? (totalSubscriptions / features.length).toFixed(1) : 0)}
+            </div>
+            <p className="text-xs text-muted-foreground">tenants per feature</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle>List of Features</CardTitle>
+              <CardDescription>{filteredFeatures.length} features found</CardDescription>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search features..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Feature Name</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead>Tenants Using</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredFeatures.map((feature) => (
+                <TableRow key={feature.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
+                        <Layers className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium">{feature.name}</p>
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {feature.id}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <p className="text-sm text-muted-foreground max-w-[300px] truncate">
+                      {feature.description}
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline">{feature.subscriptionCount} tenants</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <MoreHorizontal className="h-4 w-4" />
+                          <span className="sr-only">Menu</span>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => openEditDialog(feature)}>
+                          <Pencil className="mr-2 h-4 w-4" />
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          className="text-destructive"
+                          onClick={() => setDeleteFeature(feature)}
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editFeature} onOpenChange={() => setEditFeature(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Feature</DialogTitle>
+            <DialogDescription>
+              Perbarui informasi feature
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name">Nama Feature</Label>
+              <Input
+                id="edit-name"
+                value={formData.name}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, name: e.target.value }))
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-description">Deskripsi</Label>
+              <Textarea
+                id="edit-description"
+                value={formData.description}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, description: e.target.value }))
+                }
+                rows={3}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditFeature(null)}>
+              Batal
+            </Button>
+            <Button onClick={handleEdit} disabled={isLoading || !formData.name}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Simpan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deleteFeature} onOpenChange={() => setDeleteFeature(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Hapus Feature?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Apakah Anda yakin ingin menghapus feature "{deleteFeature?.name}"?
+              {deleteFeature?.subscriptionCount && deleteFeature.subscriptionCount > 0 && (
+                <span className="block mt-2 text-destructive">
+                  Perhatian: Feature ini masih digunakan oleh {deleteFeature.subscriptionCount} tenant.
+                </span>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Hapus
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  )
+}

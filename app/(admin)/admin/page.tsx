@@ -105,7 +105,7 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-bold">{stats.totalTenants}</div>
             <p className="text-xs text-muted-foreground flex items-center gap-1">
               <TrendingUp className="h-3 w-3 text-green-600" />
-              tenant terdaftar
+              registered tenants
             </p>
           </CardContent>
         </Card>

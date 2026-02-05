@@ -24,10 +24,10 @@ import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
-  { href: "/dashboard/tenants", label: "Tenant Saya", icon: Building2 },
+  { href: "/dashboard/tenants", label: "My Tenants", icon: Building2 },
   { href: "/dashboard/api-keys", label: "API Keys", icon: Key },
   { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
-  { href: "/dashboard/settings", label: "Pengaturan", icon: Settings },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ]
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -82,7 +82,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
           onClick={handleLogout}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Keluar
+          Logout
         </Button>
       </div>
     </div>

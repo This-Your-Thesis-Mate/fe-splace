@@ -24,10 +24,6 @@ export default function DashboardPage() {
   const [activeApiKeys, setActiveApiKeys] = useState(0)
 
   useEffect(() => {
-    console.log("👤 Current user in dashboard:", user)
-  }, [user])
-
-  useEffect(() => {
     const fetchData = async () => {
       try {
         const tenantsData = await getUserTenants()
@@ -54,7 +50,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">
-            Selamat datang kembali, {user?.name || user?.email || "User"}
+            Welcome back, {user?.name}
           </p>
         </div>
         <Button asChild>
@@ -74,17 +70,17 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{tenants.length}</div>
-            <p className="text-xs text-muted-foreground">tenant terdaftar</p>
+            <p className="text-xs text-muted-foreground">registered tenants</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">API Keys Aktif</CardTitle>
+            <CardTitle className="text-sm font-medium">Active API Keys</CardTitle>
             <Key className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{activeApiKeys}</div>
-            <p className="text-xs text-muted-foreground">dari {tenants.length} tenant</p>
+            <p className="text-xs text-muted-foreground">of {tenants.length} tenants</p>
           </CardContent>
         </Card>
         <Link href="/dashboard/wallet" className="block">
@@ -95,7 +91,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{totalQuota.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">token dari semua tenant</p>
+              <p className="text-xs text-muted-foreground">tokens from all tenants</p>
             </CardContent>
           </Card>
         </Link>
@@ -105,12 +101,12 @@ export default function DashboardPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Tenant Anda</CardTitle>
-            <CardDescription>Daftar tenant yang Anda kelola</CardDescription>
+            <CardTitle>Your Tenants</CardTitle>
+            <CardDescription>List of tenants you manage</CardDescription>
           </div>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/dashboard/tenants">
-              Lihat Semua
+              View All
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
@@ -119,14 +115,14 @@ export default function DashboardPage() {
           {tenants.length === 0 ? (
             <div className="text-center py-8">
               <Building2 className="mx-auto h-12 w-12 text-muted-foreground/50" />
-              <h3 className="mt-4 text-lg font-medium">Belum ada tenant</h3>
+              <h3 className="mt-4 text-lg font-medium">No tenants yet</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Buat tenant pertama Anda untuk mulai menggunakan platform
+                Create your first tenant to start using the platform
               </p>
               <Button className="mt-4" asChild>
                 <Link href="/dashboard/tenants/create">
                   <Plus className="mr-2 h-4 w-4" />
-                  Buat Tenant
+                  Create Tenant
                 </Link>
               </Button>
             </div>
@@ -147,7 +143,7 @@ export default function DashboardPage() {
                       <div>
                         <p className="font-medium">{tenant.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {tenant.subscription.features.length} fitur aktif
+                          {tenant.subscription.features.length} active features
                         </p>
                       </div>
                     </div>

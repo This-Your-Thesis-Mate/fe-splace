@@ -275,9 +275,6 @@ export default function AdminFeaturesPage() {
                       </div>
                       <div>
                         <p className="font-medium">{feature.name}</p>
-                        <p className="text-xs text-muted-foreground font-mono">
-                          {feature.id}
-                        </p>
                       </div>
                     </div>
                   </TableCell>

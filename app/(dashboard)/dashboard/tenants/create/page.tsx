@@ -43,12 +43,13 @@ export default function CreateTenantPage() {
     }
   }
 
-  const handleFeatureToggle = (featureId: string) => {
-    setSelectedFeatures((prev) =>
-      prev.includes(featureId)
-        ? prev.filter((id) => id !== featureId)
-        : [...prev, featureId]
-    )
+  const handleFeatureToggle = (featureId: string, checked: boolean) => {
+    setSelectedFeatures((prev) => {
+      if (checked) {
+        return prev.includes(featureId) ? prev : [...prev, featureId]
+      }
+      return prev.filter((id) => id !== featureId)
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -224,17 +225,18 @@ export default function CreateTenantPage() {
                   {features.map((feature) => (
                     <div
                       key={feature.id}
-                      className={`flex items-start gap-3 rounded-lg border p-4 cursor-pointer transition-colors ${
+                      className={`flex items-start gap-3 rounded-lg border p-4 transition-colors ${
                         selectedFeatures.includes(feature.id)
                           ? "border-primary bg-primary/5"
                           : "hover:bg-muted/50"
                       }`}
-                      onClick={() => !isLoading && handleFeatureToggle(feature.id)}
                     >
                       <Checkbox
                         id={feature.id}
                         checked={selectedFeatures.includes(feature.id)}
-                        onCheckedChange={() => handleFeatureToggle(feature.id)}
+                        onCheckedChange={(checked) =>
+                          !isLoading && handleFeatureToggle(feature.id, checked === true)
+                        }
                         disabled={isLoading}
                       />
                       <div className="flex-1 min-w-0">

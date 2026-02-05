@@ -9,7 +9,7 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "TenantHub - Multi-Tenant Platform",
+  title: "Splace - Multi-Tenant Platform",
   description:
     "Platform multi-tenant yang powerful untuk mengelola tenant, mengontrol fitur, dan mengelola wallet dengan mudah dan aman.",
   generator: "v0.app",

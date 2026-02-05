@@ -84,7 +84,7 @@ export default function WalletPage() {
 
       const tenant = tenants.find((t) => t.id === selectedTenant)
       setSuccessMessage(
-        `Berhasil menambahkan ${tokensToAdd.toLocaleString()} token ke wallet ${tenant?.name}`
+        `Successfully added ${tokensToAdd.toLocaleString()} tokens to the wallet of ${tenant?.name}`
       )
 
       await fetchTenants()
@@ -96,7 +96,7 @@ export default function WalletPage() {
 
       setTimeout(() => setSuccessMessage(null), 3000)
     } catch (error) {
-      console.error('Failed to purchase quota:', error)
+      console.error('Failed to purchase tokens:', error)
       setSuccessMessage(null)
     } finally {
       setIsLoading(false)
@@ -116,28 +116,28 @@ export default function WalletPage() {
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Wallet</h1>
-          <p className="text-muted-foreground">Kelola quota token untuk tenant Anda</p>
+          <p className="text-muted-foreground">Manage tokens for your tenants</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" />
-              Beli Quota
+              Buy Tokens
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Beli Quota Token</DialogTitle>
+              <DialogTitle>Buy Tokens</DialogTitle>
               <DialogDescription>
-                Pilih tenant dan jumlah quota yang ingin dibeli
+                Select a tenant and the amount of tokens to purchase
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label>Pilih Tenant</Label>
+                <Label>Select Tenant</Label>
                 <Select value={selectedTenant} onValueChange={setSelectedTenant}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Pilih tenant" />
+                    <SelectValue placeholder="Select tenant" />
                   </SelectTrigger>
                   <SelectContent>
                     {tenants.map((tenant) => (
@@ -153,7 +153,7 @@ export default function WalletPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>Pilih Paket</Label>
+                <Label>Select Package</Label>
                 <div className="grid grid-cols-2 gap-2">
                   {quotaPackages.map((pkg) => (
                     <button
@@ -179,11 +179,11 @@ export default function WalletPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="customAmount">Atau jumlah custom</Label>
+                <Label htmlFor="customAmount">Or custom amount</Label>
                 <Input
                   id="customAmount"
                   type="number"
-                  placeholder="Masukkan jumlah token"
+                  placeholder="Enter token amount"
                   value={customAmount}
                   onChange={(e) => {
                     setCustomAmount(e.target.value)
@@ -216,40 +216,19 @@ export default function WalletPage() {
         </div>
       )}
 
-      {/* Total Overview */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Total Quota</CardTitle>
-          <CardDescription>Total quota dari semua tenant</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-bold">{totalQuota.toLocaleString()}</span>
-            <span className="text-muted-foreground">token</span>
-          </div>
-          <Progress
-            value={(totalQuota / maxQuota) * 100}
-            className="mt-4"
-          />
-          <p className="mt-2 text-sm text-muted-foreground">
-            {((totalQuota / maxQuota) * 100).toFixed(1)}% dari kapasitas maksimum
-          </p>
-        </CardContent>
-      </Card>
-
       {/* Wallet per Tenant */}
       <Card>
         <CardHeader>
           <CardTitle>Wallet per Tenant</CardTitle>
-          <CardDescription>Saldo quota masing-masing tenant</CardDescription>
+          <CardDescription>Token balance for each tenant</CardDescription>
         </CardHeader>
         <CardContent>
           {tenants.length === 0 ? (
             <div className="text-center py-12">
               <Wallet className="mx-auto h-12 w-12 text-muted-foreground/50" />
-              <h3 className="mt-4 text-lg font-medium">Belum ada wallet</h3>
+              <h3 className="mt-4 text-lg font-medium">No wallets yet</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Buat tenant terlebih dahulu untuk mendapatkan wallet
+                Create a tenant first to get a wallet
               </p>
             </div>
           ) : (
@@ -286,19 +265,19 @@ export default function WalletPage() {
                     />
                     {isLow && balance > 0 && (
                       <p className="mt-2 text-xs text-amber-600">
-                        Quota hampir habis. Pertimbangkan untuk menambah quota.
+                        Quota is running low. Consider increasing your quota.
                       </p>
                     )}
                     {balance === 0 && (
                       <p className="mt-2 text-xs text-red-600">
-                        Quota habis. Tambah quota untuk melanjutkan penggunaan.
+                        Quota is exhausted. Add quota to continue usage.
                       </p>
                     )}
                     <div className="mt-3 pt-3 border-t">
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/tenants/${tenant.id}?tab=wallet`}>
                           <ExternalLink className="mr-2 h-3 w-3" />
-                          Lihat Detail Wallet
+                          View Wallet Details
                         </Link>
                       </Button>
                     </div>

@@ -159,8 +159,8 @@ export default function HomePage() {
                 </div>
                 <CardTitle>User Management</CardTitle>
                 <CardDescription>
-                  Kelola user dengan role Admin dan User. Atur akses dan
-                  permission dengan mudah.
+                  Manage users with Admin and User roles. Easily set access and
+                  permissions.
                 </CardDescription>
               </CardHeader>
             </Card>

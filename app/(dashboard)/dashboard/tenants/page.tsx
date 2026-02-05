@@ -52,36 +52,36 @@ export default function TenantsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tenant Saya</h1>
-          <p className="text-muted-foreground">Kelola semua tenant yang Anda miliki</p>
+          <h1 className="text-2xl font-bold tracking-tight">My Tenants</h1>
+          <p className="text-muted-foreground">Manage all the tenants you own</p>
         </div>
         <Button asChild>
           <Link href="/dashboard/tenants/create">
             <Plus className="mr-2 h-4 w-4" />
-            Buat Tenant Baru
+            Create New Tenant
           </Link>
         </Button>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Daftar Tenant</CardTitle>
+          <CardTitle>Tenant List</CardTitle>
           <CardDescription>
-            {tenants.length} tenant terdaftar
+            {tenants.length} tenants registered
           </CardDescription>
         </CardHeader>
         <CardContent>
           {tenants.length === 0 ? (
             <div className="text-center py-12">
               <Building2 className="mx-auto h-12 w-12 text-muted-foreground/50" />
-              <h3 className="mt-4 text-lg font-medium">Belum ada tenant</h3>
+              <h3 className="mt-4 text-lg font-medium">No tenants yet</h3>
               <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
-                Buat tenant pertama Anda untuk mulai menggunakan platform. Setiap tenant akan memiliki schema database, subscription, dan API key sendiri.
+                Create your first tenant to start using the platform. Each tenant will have its own database schema, subscription, and API key.
               </p>
               <Button className="mt-4" asChild>
                 <Link href="/dashboard/tenants/create">
                   <Plus className="mr-2 h-4 w-4" />
-                  Buat Tenant Pertama
+                  Create First Tenant
                 </Link>
               </Button>
             </div>
@@ -89,11 +89,11 @@ export default function TenantsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nama Tenant</TableHead>
+                  <TableHead>Tenant Name</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Fitur</TableHead>
+                  <TableHead>Features</TableHead>
                   <TableHead>Quota</TableHead>
-                  <TableHead>Dibuat</TableHead>
+                  <TableHead>Created</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -135,7 +135,7 @@ export default function TenantsPage() {
                             </Badge>
                           )}
                           {tenant.subscription.features.length === 0 && (
-                            <span className="text-xs text-muted-foreground">Tidak ada fitur</span>
+                            <span className="text-xs text-muted-foreground">No features</span>
                           )}
                         </div>
                       </TableCell>
@@ -163,7 +163,7 @@ export default function TenantsPage() {
                             <DropdownMenuItem asChild>
                               <Link href={`/dashboard/tenants/${tenant.id}`}>
                                 <Eye className="mr-2 h-4 w-4" />
-                                Lihat Detail
+                                View Details
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem asChild>
@@ -175,7 +175,7 @@ export default function TenantsPage() {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-destructive">
                               <Trash2 className="mr-2 h-4 w-4" />
-                              Hapus
+                              Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>

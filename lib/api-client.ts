@@ -1,12 +1,13 @@
-// API Client utility for frontend
-// Use this to make requests to the API endpoints
-
 import { logApiCall, logApiResponse, logApiError } from './api-debug'
 
-// Use NEXT_PUBLIC_API_URL from environment, fallback to backend
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+const API_BASE_URL: string = process.env.NEXT_PUBLIC_API_URL ?? (() => {
+  throw new Error(
+    'NEXT_PUBLIC_API_URL is not defined. ' +
+    'Create a .env.local file based on .env.example and set your API URL.'
+  )
+})()
 
-console.log('🌐 API_BASE_URL configured as:', API_BASE_URL)
+console.log('API_BASE_URL configured as:', API_BASE_URL)
 
 interface ApiResponse<T> {
   success: boolean
@@ -49,7 +50,6 @@ async function apiCall<T>(
       headers,
     })
 
-    // Handle non-JSON responses
     let result: ApiResponse<T>
     try {
       result = await response.json()
@@ -67,9 +67,6 @@ async function apiCall<T>(
 
     if (!response.ok || !result.success) {
       const errorMsg = result.message || result.error || response.statusText || 'Unknown error'
-      
-      // Handle "No X found" errors gracefully for list endpoints
-      // Return empty array instead of throwing error (it's normal to have no data)
       if (
         response.status === 500 &&
         (options?.method === 'GET' || !options?.method) &&

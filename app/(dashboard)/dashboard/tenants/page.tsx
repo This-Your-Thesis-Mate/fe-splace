@@ -5,9 +5,6 @@ import Link from "next/link";
 import {
   Building2,
   Plus,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -22,7 +19,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -41,24 +37,7 @@ import {
 import { getUserTenants } from "@/lib/api-client";
 import { type Tenant } from "@/lib/types";
 
-const statusConfig = {
-  ACTIVE: { label: "Aktif", variant: "default" as const, icon: CheckCircle2 },
-  INACTIVE: {
-    label: "Tidak Aktif",
-    variant: "secondary" as const,
-    icon: XCircle,
-  },
-  SUSPENDED: {
-    label: "Ditangguhkan",
-    variant: "destructive" as const,
-    icon: AlertCircle,
-  },
-  CANCELLED: {
-    label: "Dibatalkan",
-    variant: "outline" as const,
-    icon: XCircle,
-  },
-};
+
 
 export default function TenantsPage() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -120,18 +99,12 @@ export default function TenantsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Tenant Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Features</TableHead>
-                  <TableHead>Quota</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {tenants.map((tenant) => {
-                  const status = statusConfig[tenant.subscription.status];
-                  const StatusIcon = status.icon;
-                  return (
+                {tenants.map((tenant) => (
                     <TableRow key={tenant.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -145,42 +118,6 @@ export default function TenantsPage() {
                             </p>
                           </div>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={status.variant} className="gap-1">
-                          <StatusIcon className="h-3 w-3" />
-                          {status.label}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {tenant.subscription.features
-                            .slice(0, 2)
-                            .map((f, idx) => (
-                              <Badge
-                                key={`${tenant.id}-${f.id}-${idx}`}
-                                variant="outline"
-                                className="text-xs"
-                              >
-                                {f.name}
-                              </Badge>
-                            ))}
-                          {tenant.subscription.features.length > 2 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{tenant.subscription.features.length - 2}
-                            </Badge>
-                          )}
-                          {tenant.subscription.features.length === 0 && (
-                            <span className="text-xs text-muted-foreground">
-                              No features
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-mono text-sm">
-                          {(tenant.wallet?.quota ?? 0).toLocaleString()}
-                        </span>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(tenant.createdAt).toLocaleDateString(
@@ -228,8 +165,7 @@ export default function TenantsPage() {
                         </DropdownMenu>
                       </TableCell>
                     </TableRow>
-                  );
-                })}
+                  ))}
               </TableBody>
             </Table>
           )}

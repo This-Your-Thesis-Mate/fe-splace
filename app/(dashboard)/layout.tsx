@@ -8,13 +8,12 @@ import Link from "next/link"
 import {
   Building2,
   Home,
-  Key,
-  Wallet,
   Settings,
   LogOut,
   Menu,
   X,
   Plus,
+  Layers,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth-context"
@@ -25,8 +24,7 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/dashboard/tenants", label: "My Tenants", icon: Building2 },
-  { href: "/dashboard/api-keys", label: "API Keys", icon: Key },
-  { href: "/dashboard/wallet", label: "Wallet", icon: Wallet },
+  { href: "/dashboard/features", label: "Features", icon: Layers },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ]
 

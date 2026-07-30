@@ -31,7 +31,7 @@ export default function LoginPage() {
       console.log("[v0] Login result:", result)
       if (result.success) {
         // Use window.location for full page navigation to ensure state is preserved
-        if (result.role === "admin") {
+        if (result.role === "ADMIN") {
           window.location.href = "/admin"
         } else {
           window.location.href = "/dashboard"

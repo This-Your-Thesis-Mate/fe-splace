@@ -53,6 +53,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { type Feature } from "@/lib/types"
 import { getAllFeatures, createFeature, updateFeature, deleteFeature as deleteFeatureApi } from '@/lib/api-client'
+import { Checkbox } from "@/components/ui/checkbox"
 
 export default function AdminFeaturesPage() {
   const [features, setFeatures] = useState<Feature[]>([])
@@ -66,6 +67,8 @@ export default function AdminFeaturesPage() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
+    endpoint: "",
+    isActive: true,
   })
 
   useEffect(() => {
@@ -93,8 +96,13 @@ export default function AdminFeaturesPage() {
   const handleCreate = async () => {
     try {
       setIsLoading(true)
-      await createFeature({ name: formData.name, description: formData.description })
-      setFormData({ name: "", description: "" })
+      await createFeature({
+        name: formData.name,
+        description: formData.description,
+        endpoint: formData.endpoint,
+        isActive: formData.isActive,
+      })
+      setFormData({ name: "", description: "", endpoint: "", isActive: true })
       setCreateDialogOpen(false)
       await fetchFeatures()
     } catch (error) {
@@ -108,9 +116,14 @@ export default function AdminFeaturesPage() {
     if (!editFeature) return
     try {
       setIsLoading(true)
-      await updateFeature(editFeature.id, { name: formData.name, description: formData.description })
+      await updateFeature(editFeature.id, {
+        name: formData.name,
+        description: formData.description,
+        endpoint: formData.endpoint,
+        isActive: formData.isActive,
+      })
       setEditFeature(null)
-      setFormData({ name: "", description: "" })
+      setFormData({ name: "", description: "", endpoint: "", isActive: true })
       await fetchFeatures()
     } catch (error) {
       console.error('Failed to edit feature:', error)
@@ -135,10 +148,15 @@ export default function AdminFeaturesPage() {
 
   const openEditDialog = (feature: Feature) => {
     setEditFeature(feature)
-    setFormData({ name: feature.name, description: feature.description })
+    setFormData({
+      name: feature.name,
+      description: feature.description,
+      endpoint: feature.endpoint,
+      isActive: feature.isActive,
+    })
   }
 
-  const totalSubscriptions = features.reduce((sum, f) => sum + f.subscriptionCount, 0)
+
 
   return (
     <div className="space-y-6">
@@ -146,7 +164,7 @@ export default function AdminFeaturesPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Feature Management</h1>
           <p className="text-muted-foreground">
-            Manage features available to tenants
+            Manage API endpoint documentation and feature status
           </p>
         </div>
         <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
@@ -160,7 +178,7 @@ export default function AdminFeaturesPage() {
             <DialogHeader>
               <DialogTitle>Add New Feature</DialogTitle>
               <DialogDescription>
-                Create a new feature that can be used by tenants
+                Create a new feature documentation for API endpoints
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
@@ -172,7 +190,7 @@ export default function AdminFeaturesPage() {
                   onChange={(e) =>
                     setFormData((prev) => ({ ...prev, name: e.target.value }))
                   }
-                  placeholder="Example: Advanced Analytics"
+                  placeholder="Example: ai-chat"
                 />
               </div>
               <div className="space-y-2">
@@ -187,12 +205,35 @@ export default function AdminFeaturesPage() {
                   rows={3}
                 />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="endpoint">API Endpoint</Label>
+                <Input
+                  id="endpoint"
+                  value={formData.endpoint}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, endpoint: e.target.value }))
+                  }
+                  placeholder="Example: /api/v1/chat"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="isActive"
+                  checked={formData.isActive}
+                  onCheckedChange={(checked) =>
+                    setFormData((prev) => ({ ...prev, isActive: checked as boolean }))
+                  }
+                />
+                <Label htmlFor="isActive" className="font-normal cursor-pointer">
+                  Active
+                </Label>
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={handleCreate} disabled={isLoading || !formData.name}>
+              <Button onClick={handleCreate} disabled={isLoading || !formData.name || !formData.endpoint}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save
               </Button>
@@ -202,7 +243,7 @@ export default function AdminFeaturesPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-1">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Features</CardTitle>
@@ -211,28 +252,6 @@ export default function AdminFeaturesPage() {
           <CardContent>
             <div className="text-2xl font-bold">{isFetching ? "-" : features.length}</div>
             <p className="text-xs text-muted-foreground">features available</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Subscriptions</CardTitle>
-            <Layers className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{isFetching ? "-" : totalSubscriptions}</div>
-            <p className="text-xs text-muted-foreground">feature usage</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Average Usage</CardTitle>
-            <Layers className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {isFetching ? "-" : (features.length > 0 ? (totalSubscriptions / features.length).toFixed(1) : 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">tenants per feature</p>
           </CardContent>
         </Card>
       </div>
@@ -260,8 +279,8 @@ export default function AdminFeaturesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Feature Name</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Tenants Using</TableHead>
+                <TableHead>Endpoint</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
@@ -275,16 +294,19 @@ export default function AdminFeaturesPage() {
                       </div>
                       <div>
                         <p className="font-medium">{feature.name}</p>
+                        <p className="text-xs text-muted-foreground">{feature.description}</p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <p className="text-sm text-muted-foreground max-w-[300px] truncate">
-                      {feature.description}
-                    </p>
+                    <code className="text-xs bg-muted px-2 py-1 rounded">
+                      {feature.endpoint}
+                    </code>
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{feature.subscriptionCount} tenants</Badge>
+                    <Badge variant={feature.isActive ? "default" : "outline"}>
+                      {feature.isActive ? "Active" : "Inactive"}
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -323,12 +345,12 @@ export default function AdminFeaturesPage() {
           <DialogHeader>
             <DialogTitle>Edit Feature</DialogTitle>
             <DialogDescription>
-              Perbarui informasi feature
+              Update feature documentation
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-name">Nama Feature</Label>
+              <Label htmlFor="edit-name">Feature Name</Label>
               <Input
                 id="edit-name"
                 value={formData.name}
@@ -338,7 +360,7 @@ export default function AdminFeaturesPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-description">Deskripsi</Label>
+              <Label htmlFor="edit-description">Description</Label>
               <Textarea
                 id="edit-description"
                 value={formData.description}
@@ -348,14 +370,36 @@ export default function AdminFeaturesPage() {
                 rows={3}
               />
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-endpoint">API Endpoint</Label>
+              <Input
+                id="edit-endpoint"
+                value={formData.endpoint}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, endpoint: e.target.value }))
+                }
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="edit-isActive"
+                checked={formData.isActive}
+                onCheckedChange={(checked) =>
+                  setFormData((prev) => ({ ...prev, isActive: checked as boolean }))
+                }
+              />
+              <Label htmlFor="edit-isActive" className="font-normal cursor-pointer">
+                Active
+              </Label>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditFeature(null)}>
-              Batal
+              Cancel
             </Button>
-            <Button onClick={handleEdit} disabled={isLoading || !formData.name}>
+            <Button onClick={handleEdit} disabled={isLoading || !formData.name || !formData.endpoint}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Simpan
+              Save
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -365,24 +409,19 @@ export default function AdminFeaturesPage() {
       <AlertDialog open={!!deleteFeature} onOpenChange={() => setDeleteFeature(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus Feature?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Feature?</AlertDialogTitle>
             <AlertDialogDescription>
-              Apakah Anda yakin ingin menghapus feature "{deleteFeature?.name}"?
-              {deleteFeature?.subscriptionCount && deleteFeature.subscriptionCount > 0 && (
-                <span className="block mt-2 text-destructive">
-                  Perhatian: Feature ini masih digunakan oleh {deleteFeature.subscriptionCount} tenant.
-                </span>
-              )}
+              Are you sure you want to delete feature "{deleteFeature?.name}"? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Hapus
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

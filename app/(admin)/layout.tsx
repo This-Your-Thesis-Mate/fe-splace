@@ -25,7 +25,6 @@ const navItems = [
   { href: "/admin/tenants", label: "Tenants", icon: Building2 },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/features", label: "Features", icon: Layers },
-  { href: "/admin/wallets", label: "Wallets", icon: Wallet },
 ]
 
 export default function AdminLayout({
@@ -41,7 +40,7 @@ export default function AdminLayout({
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.push("/login")
-    } else if (!isLoading && user?.role !== "admin") {
+    } else if (!isLoading && user?.role !== "ADMIN") {
       router.push("/dashboard")
     }
   }, [isAuthenticated, isLoading, user, router])
@@ -103,7 +102,7 @@ export default function AdminLayout({
     )
   }
 
-  if (!isAuthenticated || user?.role !== "admin") {
+  if (!isAuthenticated || user?.role !== "ADMIN") {
     return null
   }
 

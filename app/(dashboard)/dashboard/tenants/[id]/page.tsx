@@ -6,19 +6,14 @@ import {
   ArrowLeft,
   Building2,
   Key,
-  Wallet,
   Settings,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
   Copy,
   RotateCw,
   Ban,
   PlayCircle,
   Loader2,
   AlertTriangle,
-  Plus,
-  History,
+  CheckCircle2,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -35,27 +30,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Progress } from "@/components/ui/progress"
-import { addWalletQuota, getAllFeatures, getApiKey, getTenantById, reactivateApiKey, revokeApiKey, rotateApiKey } from "@/lib/api-client"
-import { type Feature, type Tenant } from "@/lib/types"
-
-// Quota packages
-const quotaPackages = [
-  { id: "pkg-1", tokens: 1000, price: 50000 },
-  { id: "pkg-2", tokens: 5000, price: 200000 },
-  { id: "pkg-3", tokens: 10000, price: 350000 },
-  { id: "pkg-4", tokens: 50000, price: 1500000 },
-]
-
-
-const statusConfig = {
-  ACTIVE: { label: "Aktif", variant: "default" as const, icon: CheckCircle2, color: "text-green-600" },
-  INACTIVE: { label: "Tidak Aktif", variant: "secondary" as const, icon: XCircle, color: "text-gray-600" },
-  SUSPENDED: { label: "Ditangguhkan", variant: "destructive" as const, icon: AlertCircle, color: "text-red-600" },
-  CANCELLED: { label: "Dibatalkan", variant: "outline" as const, icon: XCircle, color: "text-gray-600" },
-}
+import { getApiKey, getTenantById, reactivateApiKey, revokeApiKey, rotateApiKey } from "@/lib/api-client"
+import { type Tenant } from "@/lib/types"
 
 export default function TenantDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -67,28 +43,13 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
   const [copied, setCopied] = useState(false)
   const [isToggling, setIsToggling] = useState(false)
   const [apiKeyActive, setApiKeyActive] = useState(false)
-  const [totalFeatures, setTotalFeatures] = useState(0)
-  
-  // Wallet state
-  const [walletBalance, setWalletBalance] = useState(0)
-  const [selectedPackage, setSelectedPackage] = useState<string>("")
-  const [customAmount, setCustomAmount] = useState<string>("")
-  const [isPurchasing, setIsPurchasing] = useState(false)
-  const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false)
-  const [purchaseSuccess, setPurchaseSuccess] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         setIsLoadingTenant(true)
-        const [tenantData, features] = await Promise.all([
-          getTenantById(id),
-          getAllFeatures(),
-        ])
-
+        const tenantData = await getTenantById(id)
         setTenant(tenantData)
-        setWalletBalance(tenantData?.wallet?.quota ?? 0)
-        setTotalFeatures(features.length)
 
         const apiKey = await getApiKey(id).catch(() => null)
         setApiKeyActive(apiKey?.isActive ?? false)
@@ -145,9 +106,6 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
     )
   }
 
-  const status = statusConfig[tenant.subscription.status]
-  const StatusIcon = status.icon
-
   const handleRotateKey = async () => {
     if (!tenant) return
     try {
@@ -186,43 +144,6 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const handlePurchaseQuota = async () => {
-    if (!tenant) return
-    try {
-      setIsPurchasing(true)
-      const tokensToAdd = selectedPackage
-        ? quotaPackages.find((p) => p.id === selectedPackage)?.tokens ?? 0
-        : Number.parseInt(customAmount) || 0
-
-      const result = await addWalletQuota(tenant.id, tokensToAdd)
-      const newQuota = (result as { quota?: number })?.quota
-      setWalletBalance(newQuota ?? walletBalance + tokensToAdd)
-      setPurchaseSuccess(`Berhasil menambahkan ${tokensToAdd.toLocaleString()} token ke wallet`)
-
-      setSelectedPackage("")
-      setCustomAmount("")
-      setPurchaseDialogOpen(false)
-
-      setTimeout(() => setPurchaseSuccess(null), 3000)
-    } catch (error) {
-      console.error("Failed to add quota:", error)
-    } finally {
-      setIsPurchasing(false)
-    }
-  }
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount)
-  }
-
-  const maxQuota = 50000
-  const quotaPercentage = (walletBalance / maxQuota) * 100
-  const isLowQuota = walletBalance < 500
-
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
@@ -232,13 +153,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           </Link>
         </Button>
         <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1>
-            <Badge variant={status.variant} className="gap-1">
-              <StatusIcon className="h-3 w-3" />
-              {status.label}
-            </Badge>
-          </div>
+          <h1 className="text-2xl font-bold tracking-tight">{tenant.name}</h1>
           <p className="text-muted-foreground text-sm">{tenant.schema}</p>
         </div>
         <Button variant="outline" asChild>
@@ -249,211 +164,41 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
         </Button>
       </div>
 
-      {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Status</CardTitle>
-            <StatusIcon className={`h-4 w-4 ${status.color}`} />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{status.label}</div>
-            <p className="text-xs text-muted-foreground">Subscription status</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Fitur Aktif</CardTitle>
-            <Settings className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{tenant.subscription.features.length}</div>
-            <p className="text-xs text-muted-foreground">dari {totalFeatures} fitur tersedia</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Quota Wallet</CardTitle>
-            <Wallet className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className={`text-2xl font-bold ${isLowQuota ? "text-amber-600" : ""}`}>
-              {walletBalance.toLocaleString()}
-            </div>
-            <p className="text-xs text-muted-foreground">token tersedia</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Tabs defaultValue="features" className="space-y-4">
+      <Tabs defaultValue="basic" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="features">Fitur</TabsTrigger>
-          <TabsTrigger value="wallet">Wallet</TabsTrigger>
+          <TabsTrigger value="basic">Informasi Dasar</TabsTrigger>
           <TabsTrigger value="apikey">API Key</TabsTrigger>
-          <TabsTrigger value="info">Informasi</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="features" className="space-y-4">
+        <TabsContent value="basic" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Fitur Aktif</CardTitle>
-              <CardDescription>Fitur yang aktif untuk tenant ini</CardDescription>
+              <CardTitle>Informasi Tenant</CardTitle>
+              <CardDescription>Detail dasar tenant</CardDescription>
             </CardHeader>
             <CardContent>
-              {tenant.subscription.features.length === 0 ? (
-                <div className="text-center py-8">
-                  <Settings className="mx-auto h-8 w-8 text-muted-foreground/50" />
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Tidak ada fitur yang aktif
-                  </p>
+              <dl className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt className="text-sm font-medium text-muted-foreground">Nama Tenant</dt>
+                  <dd className="text-sm font-medium">{tenant.name}</dd>
                 </div>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {tenant.subscription.features.map((feature) => (
-                    <div
-                      key={feature.id}
-                      className="flex items-start gap-3 rounded-lg border p-4"
-                    >
-                      <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5" />
-                      <div>
-                        <p className="font-medium">{feature.name}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {feature.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt className="text-sm font-medium text-muted-foreground">Schema Database</dt>
+                  <dd className="text-sm font-mono">{tenant.schema}</dd>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Wallet Tab */}
-        <TabsContent value="wallet" className="space-y-4">
-          {purchaseSuccess && (
-            <Alert className="border-green-200 bg-green-50 text-green-900">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
-              <AlertTitle>Berhasil!</AlertTitle>
-              <AlertDescription className="text-green-800">{purchaseSuccess}</AlertDescription>
-            </Alert>
-          )}
-
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle>Saldo Wallet</CardTitle>
-                  <CardDescription>Quota token tersedia untuk tenant ini</CardDescription>
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+                  <dt className="text-sm font-medium text-muted-foreground">Dibuat</dt>
+                  <dd className="text-sm">
+                    {new Date(tenant.createdAt).toLocaleDateString("id-ID", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </dd>
                 </div>
-                <Dialog open={purchaseDialogOpen} onOpenChange={setPurchaseDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Beli Quota
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                      <DialogTitle>Beli Quota Token</DialogTitle>
-                      <DialogDescription>
-                        Pilih paket atau masukkan jumlah custom untuk tenant {tenant.name}
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4 py-4">
-                      <div className="space-y-2">
-                        <Label>Pilih Paket</Label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {quotaPackages.map((pkg) => (
-                            <button
-                              key={pkg.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedPackage(pkg.id)
-                                setCustomAmount("")
-                              }}
-                              className={`rounded-lg border p-3 text-left transition-colors ${
-                                selectedPackage === pkg.id
-                                  ? "border-primary bg-primary/5"
-                                  : "hover:bg-muted/50"
-                              }`}
-                            >
-                              <p className="font-medium">{pkg.tokens.toLocaleString()} Token</p>
-                              <p className="text-sm text-muted-foreground">{formatCurrency(pkg.price)}</p>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="customAmount">Atau jumlah custom</Label>
-                        <Input
-                          id="customAmount"
-                          type="number"
-                          placeholder="Masukkan jumlah token"
-                          value={customAmount}
-                          onChange={(e) => {
-                            setCustomAmount(e.target.value)
-                            setSelectedPackage("")
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button variant="outline" onClick={() => setPurchaseDialogOpen(false)}>
-                        Batal
-                      </Button>
-                      <Button
-                        onClick={handlePurchaseQuota}
-                        disabled={isPurchasing || (!selectedPackage && !customAmount)}
-                      >
-                        {isPurchasing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isPurchasing ? "Memproses..." : "Beli Sekarang"}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-baseline gap-2 mb-4">
-                <span className={`text-4xl font-bold ${isLowQuota ? "text-amber-600" : ""}`}>
-                  {walletBalance.toLocaleString()}
-                </span>
-                <span className="text-muted-foreground">token</span>
-              </div>
-              <Progress
-                value={quotaPercentage}
-                className={isLowQuota ? "[&>div]:bg-amber-500" : ""}
-              />
-              <p className="mt-2 text-sm text-muted-foreground">
-                {quotaPercentage.toFixed(1)}% dari kapasitas maksimum
-              </p>
-              {isLowQuota && walletBalance > 0 && (
-                <p className="mt-2 text-sm text-amber-600">
-                  Quota hampir habis. Pertimbangkan untuk menambah quota.
-                </p>
-              )}
-              {walletBalance === 0 && (
-                <p className="mt-2 text-sm text-red-600">
-                  Quota habis. Tambah quota untuk melanjutkan penggunaan.
-                </p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <History className="h-5 w-5" />
-                Riwayat Transaksi
-              </CardTitle>
-              <CardDescription>Transaksi wallet untuk tenant ini</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-6 text-sm text-muted-foreground">
-                Riwayat transaksi belum tersedia.
-              </div>
+              </dl>
             </CardContent>
           </Card>
         </TabsContent>
@@ -480,8 +225,8 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
               <CardContent>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 rounded-lg bg-background border px-4 py-3 font-mono text-sm break-all">
-                    {newApiKey}
-                  </code>
+                          {newApiKey}
+                        </code>
                   <Button variant="outline" size="icon" onClick={() => copyToClipboard(newApiKey)}>
                     {copied ? (
                       <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -560,55 +305,6 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                   </DialogContent>
                 </Dialog>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="info" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Informasi Tenant</CardTitle>
-              <CardDescription>Detail informasi tenant</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <dl className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">ID Tenant</dt>
-                  <dd className="text-sm font-mono">{tenant.id}</dd>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Nama Tenant</dt>
-                  <dd className="text-sm">{tenant.name}</dd>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Schema Database</dt>
-                  <dd className="text-sm font-mono">{tenant.schema}</dd>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Dibuat</dt>
-                  <dd className="text-sm">
-                    {new Date(tenant.createdAt).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </dd>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Terakhir Diperbarui</dt>
-                  <dd className="text-sm">
-                    {new Date(tenant.updatedAt).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </dd>
-                </div>
-              </dl>
             </CardContent>
           </Card>
         </TabsContent>

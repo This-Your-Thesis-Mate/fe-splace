@@ -5,12 +5,8 @@ import Link from "next/link";
 import {
   Building2,
   Key,
-  Wallet,
   ArrowRight,
   Plus,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
 } from "lucide-react";
 
 import {
@@ -21,29 +17,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { type Tenant } from "@/lib/types";
 import { useAuth } from "@/lib/auth-context";
-import { getApiKey, getUserTenants } from "@/lib/api-client";
+import { getUserTenants } from "@/lib/api-client";
 
-const statusConfig = {
-  ACTIVE: { label: "Aktif", variant: "default" as const, icon: CheckCircle2 },
-  INACTIVE: {
-    label: "Tidak Aktif",
-    variant: "secondary" as const,
-    icon: XCircle,
-  },
-  SUSPENDED: {
-    label: "Ditangguhkan",
-    variant: "destructive" as const,
-    icon: AlertCircle,
-  },
-  CANCELLED: {
-    label: "Dibatalkan",
-    variant: "outline" as const,
-    icon: XCircle,
-  },
-};
+
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -55,12 +34,7 @@ export default function DashboardPage() {
       try {
         const tenantsData = await getUserTenants();
         setTenants(tenantsData);
-
-        const apiKeys = await Promise.all(
-          tenantsData.map((tenant) => getApiKey(tenant.id).catch(() => null)),
-        );
-        const activeCount = apiKeys.filter((key) => key?.isActive).length;
-        setActiveApiKeys(activeCount);
+        // Note: API keys are managed per tenant in detail page
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
       }
@@ -69,10 +43,7 @@ export default function DashboardPage() {
     fetchData();
   }, []);
 
-  const totalQuota = tenants.reduce(
-    (sum, t) => sum + (t.wallet?.quota ?? 0),
-    0,
-  );
+
 
   return (
     <div className="space-y-6">
@@ -115,22 +86,18 @@ export default function DashboardPage() {
             </p>
           </CardContent>
         </Card>
-        <Link href="/dashboard/wallet" className="block">
-          <Card className="hover:bg-muted/50 transition-colors">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Quota</CardTitle>
-              <Wallet className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {totalQuota.toLocaleString()}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                tokens from all tenants
-              </p>
-            </CardContent>
-          </Card>
-        </Link>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Active Tenants</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{tenants.length}</div>
+            <p className="text-xs text-muted-foreground">
+              total tenants
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Tenant List */}
@@ -165,8 +132,6 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-4">
               {tenants.map((tenant) => {
-                const status = statusConfig[tenant.subscription.status];
-                const StatusIcon = status.icon;
                 return (
                   <div
                     key={tenant.id}
@@ -179,18 +144,14 @@ export default function DashboardPage() {
                       <div>
                         <p className="font-medium">{tenant.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {tenant.subscription.features.length} active features
+                          {tenant.schema}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Badge variant={status.variant} className="gap-1">
-                        <StatusIcon className="h-3 w-3" />
-                        {status.label}
-                      </Badge>
                       <Button variant="outline" size="sm" asChild>
                         <Link href={`/dashboard/tenants/${tenant.id}`}>
-                          Detail
+                          View
                         </Link>
                       </Button>
                     </div>

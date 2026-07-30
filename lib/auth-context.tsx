@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { loginUser, registerUser, getCurrentUser } from "@/lib/api-client"
 
-export type UserRole = "user" | "admin"
+export type UserRole = "USER" | "ADMIN"
 
 interface AuthUser {
   id: string
@@ -36,21 +36,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const loadUser = async () => {
       try {
         const token = localStorage.getItem(AUTH_TOKEN_KEY)
-        
+
         if (token) {
           // Fetch fresh user data from API
           try {
             const userData = await getCurrentUser()
-            console.log("📥 Fetched current user:", userData)
-            
+            console.log(" Fetched current user:", userData)
+
             const authUser: AuthUser = {
               id: String(userData.id),
               name: userData.name,
               email: userData.email,
               address: userData.address || "",
-              role: userData.role === "ADMIN" ? "admin" : "user"
+              role: userData.role === "ADMIN" ? "ADMIN" : "USER"
             }
-            
+
             setUser(authUser)
             localStorage.setItem(AUTH_USER_KEY, JSON.stringify(authUser))
           } catch (apiError) {
@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(false)
       }
     }
-    
+
     loadUser()
   }, [])
 
@@ -74,18 +74,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const result = await loginUser({ email, password })
       console.log("📥 Login result:", result)
-      
+
       // Token saved in loginUser function
       // Now fetch complete user data from /users/me
       const userData = await getCurrentUser()
       console.log("👤 Fetched user data:", userData)
-      
+
       const authUser: AuthUser = {
         id: String(userData.id),
         name: userData.name,
         email: userData.email,
         address: userData.address || "",
-        role: userData.role === "ADMIN" ? "admin" : "user"
+        role: userData.role === "ADMIN" ? "ADMIN" : "USER"
       }
 
       console.log("✅ Setting user:", authUser)
@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: true, role: authUser.role }
     } catch (error) {
       console.error("❌ Failed to login:", error)
-      return { success: false, role: "user" }
+      return { success: false, role: "ADMIN" }
     }
   }
 

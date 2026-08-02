@@ -50,7 +50,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2 border-b px-4">
         <Image src="/icon-splace.png" alt="Splace Logo" width={24} height={24} className="h-6 w-6 object-contain" />
-        <span className="font-semibold text-lg">Multi-Tenant</span>
+        <span className="font-semibold text-lg">Splace</span>
       </div>
       <nav className="flex-1 space-y-1 p-4">
         {navItems.map((item) => (

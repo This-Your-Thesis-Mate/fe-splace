@@ -124,7 +124,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
         </Sheet>
         <div className="flex items-center gap-2">
           <Image src="/icon-splace.png" alt="Splace Logo" width={20} height={20} className="h-5 w-5 object-contain" />
-          <span className="font-semibold">Multi-Tenant</span>
+          <span className="font-semibold">Splace</span>
         </div>
       </header>
 

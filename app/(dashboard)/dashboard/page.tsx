@@ -55,7 +55,7 @@ export default function DashboardPage() {
         <Button asChild>
           <Link href="/dashboard/tenants/create">
             <Plus className="mr-2 h-4 w-4" />
-            Buat Tenant Baru
+            Create New Tenant
           </Link>
         </Button>
       </div>

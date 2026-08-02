@@ -73,7 +73,7 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Memuat tenant...</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Loading tenant...</h1>
         </div>
       </div>
     )
@@ -88,17 +88,17 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
               <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <h1 className="text-2xl font-bold tracking-tight">Tenant tidak ditemukan</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Tenant not found</h1>
         </div>
         <Card>
           <CardContent className="py-12 text-center">
             <Building2 className="mx-auto h-12 w-12 text-muted-foreground/50" />
-            <h3 className="mt-4 text-lg font-medium">Tenant tidak ditemukan</h3>
+            <h3 className="mt-4 text-lg font-medium">Tenant not found</h3>
             <p className="mt-2 text-sm text-muted-foreground">
-              Tenant yang Anda cari tidak ada atau sudah dihapus
+              The tenant you are looking for does not exist or has been deleted
             </p>
             <Button className="mt-4" asChild>
-              <Link href="/dashboard/tenants">Kembali ke Daftar Tenant</Link>
+              <Link href="/dashboard/tenants">Back to Tenant List</Link>
             </Button>
           </CardContent>
         </Card>
@@ -166,30 +166,30 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
 
       <Tabs defaultValue="basic" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="basic">Informasi Dasar</TabsTrigger>
+          <TabsTrigger value="basic">Basic Info</TabsTrigger>
           <TabsTrigger value="apikey">API Key</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basic" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Informasi Tenant</CardTitle>
-              <CardDescription>Detail dasar tenant</CardDescription>
+              <CardTitle>Tenant Information</CardTitle>
+              <CardDescription>Basic tenant details</CardDescription>
             </CardHeader>
             <CardContent>
               <dl className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Nama Tenant</dt>
+                  <dt className="text-sm font-medium text-muted-foreground">Tenant Name</dt>
                   <dd className="text-sm font-medium">{tenant.name}</dd>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Schema Database</dt>
+                  <dt className="text-sm font-medium text-muted-foreground">Database Schema</dt>
                   <dd className="text-sm font-mono">{tenant.schema}</dd>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-1">
-                  <dt className="text-sm font-medium text-muted-foreground">Dibuat</dt>
+                  <dt className="text-sm font-medium text-muted-foreground">Created At</dt>
                   <dd className="text-sm">
-                    {new Date(tenant.createdAt).toLocaleDateString("id-ID", {
+                    {new Date(tenant.createdAt).toLocaleDateString("en-US", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
@@ -207,9 +207,9 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           {newApiKey && (
             <Alert variant="destructive" className="border-amber-200 bg-amber-50 text-amber-900 [&>svg]:text-amber-600">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>API Key Baru!</AlertTitle>
+              <AlertTitle>New API Key!</AlertTitle>
               <AlertDescription className="text-amber-800">
-                API key baru hanya ditampilkan SEKALI INI SAJA. Pastikan Anda menyimpannya.
+                The new API key is displayed ONLY ONCE. Make sure to save it.
               </AlertDescription>
             </Alert>
           )}
@@ -217,9 +217,9 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
           {newApiKey && (
             <Card className="border-green-200 bg-green-50/50">
               <CardHeader>
-                <CardTitle className="text-green-800">API Key Baru</CardTitle>
+                <CardTitle className="text-green-800">New API Key</CardTitle>
                 <CardDescription className="text-green-700">
-                  Simpan API key ini dengan aman
+                  Save this API key securely
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -241,8 +241,8 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
 
           <Card>
             <CardHeader>
-              <CardTitle>Manajemen API Key</CardTitle>
-              <CardDescription>Kelola API key untuk tenant ini</CardDescription>
+              <CardTitle>API Key Management</CardTitle>
+              <CardDescription>Manage API key for this tenant</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between rounded-lg border p-4">
@@ -251,14 +251,14 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                     <Key className={`h-5 w-5 ${apiKeyActive ? "text-green-600" : "text-gray-400"}`} />
                   </div>
                   <div>
-                    <p className="font-medium">Status API Key</p>
+                    <p className="font-medium">API Key Status</p>
                     <p className="text-sm text-muted-foreground">
-                      {apiKeyActive ? "API key sedang aktif" : "API key tidak aktif"}
+                      {apiKeyActive ? "API key is currently active" : "API key is inactive"}
                     </p>
                   </div>
                 </div>
                 <Badge variant={apiKeyActive ? "default" : "secondary"}>
-                  {apiKeyActive ? "Aktif" : "Tidak Aktif"}
+                  {apiKeyActive ? "Active" : "Inactive"}
                 </Badge>
               </div>
 
@@ -289,17 +289,17 @@ export default function TenantDetailPage({ params }: { params: Promise<{ id: str
                     <DialogHeader>
                       <DialogTitle>Rotate API Key</DialogTitle>
                       <DialogDescription>
-                        Ini akan membuat API key baru dan menonaktifkan API key lama.
-                        API key baru hanya akan ditampilkan sekali. Pastikan Anda siap untuk menyimpannya.
+                        This will generate a new API key and deactivate the old one.
+                        The new API key will only be shown once. Make sure you are ready to save it.
                       </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
                       <Button variant="outline" onClick={() => {}}>
-                        Batal
+                        Cancel
                       </Button>
                       <Button onClick={handleRotateKey} disabled={isRotating}>
                         {isRotating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isRotating ? "Memproses..." : "Ya, Rotate Key"}
+                        {isRotating ? "Processing..." : "Yes, Rotate Key"}
                       </Button>
                     </DialogFooter>
                   </DialogContent>

@@ -57,7 +57,7 @@ export default function EditTenantPage({
         setOriginalName(tenantData.name);
       } catch (err) {
         console.error("Failed to fetch data:", err);
-        setError("Gagal memuat data tenant");
+        setError("Failed to load tenant data");
       } finally {
         setIsLoading(false);
       }
@@ -78,7 +78,7 @@ export default function EditTenantPage({
 
       if (name !== originalName) {
         await updateTenant(id, { name });
-        setSuccess("Berhasil memperbarui nama tenant");
+        setSuccess("Tenant name updated successfully");
         setOriginalName(name);
 
         // Redirect after short delay
@@ -86,11 +86,11 @@ export default function EditTenantPage({
           router.push(`/dashboard/tenants/${id}`);
         }, 1500);
       } else {
-        setSuccess("Tidak ada perubahan untuk disimpan");
+        setSuccess("No changes to save");
       }
     } catch (err) {
       console.error("Failed to save:", err);
-      setError("Gagal menyimpan perubahan. Silakan coba lagi.");
+      setError("Failed to save changes. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -112,12 +112,12 @@ export default function EditTenantPage({
         <Button variant="ghost" asChild>
           <Link href="/dashboard/tenants">
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Kembali
+            Back
           </Link>
         </Button>
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
-          <AlertDescription>Tenant tidak ditemukan</AlertDescription>
+          <AlertDescription>Tenant not found</AlertDescription>
         </Alert>
       </div>
     );
@@ -134,7 +134,7 @@ export default function EditTenantPage({
         </Button>
         <div className="flex-1">
           <h1 className="text-2xl font-bold tracking-tight">Edit Tenant</h1>
-          <p className="text-muted-foreground">Ubah nama tenant Anda</p>
+          <p className="text-muted-foreground">Update your tenant name</p>
         </div>
       </div>
 
@@ -158,18 +158,18 @@ export default function EditTenantPage({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            Informasi Tenant
+            Tenant Information
           </CardTitle>
-          <CardDescription>Ubah nama tenant</CardDescription>
+          <CardDescription>Update tenant name</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Nama Tenant</Label>
+            <Label htmlFor="name">Tenant Name</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Masukkan nama tenant"
+              placeholder="Enter tenant name"
             />
           </div>
         </CardContent>
@@ -178,12 +178,12 @@ export default function EditTenantPage({
       {/* Actions */}
       <div className="flex items-center justify-between">
         <Button variant="outline" asChild>
-          <Link href={`/dashboard/tenants/${id}`}>Batal</Link>
+          <Link href={`/dashboard/tenants/${id}`}>Cancel</Link>
         </Button>
         <Button onClick={handleSave} disabled={isSaving || !hasChanges}>
           {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           <Save className="mr-2 h-4 w-4" />
-          Simpan Perubahan
+          Save Changes
         </Button>
       </div>
     </div>

@@ -9,10 +9,15 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Splace - Multi-Tenant Platform",
+  title: "Splace",
   description:
-    "Platform multi-tenant yang powerful untuk mengelola tenant, mengontrol fitur, dan mengelola wallet dengan mudah dan aman.",
+    "A powerful multi-tenant platform to manage tenants, control features, and manage wallets easily and securely.",
   generator: "v0.app",
+  icons: {
+    icon: "/icon-splace.png",
+    shortcut: "/icon-splace.png",
+    apple: "/icon-splace.png",
+  },
 };
 
 export default function RootLayout({

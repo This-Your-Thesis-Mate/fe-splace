@@ -5,7 +5,8 @@ import React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Building2, Loader2 } from "lucide-react"
+import Image from "next/image"
+import { Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -37,12 +38,12 @@ export default function LoginPage() {
           window.location.href = "/dashboard"
         }
       } else {
-        setError("Email atau password salah")
+        setError("Invalid email or password")
         setIsLoading(false)
       }
     } catch (err) {
       console.log("[v0] Login error:", err)
-      setError("Terjadi kesalahan. Silakan coba lagi.")
+      setError("An error occurred. Please try again.")
       setIsLoading(false)
     }
   }
@@ -51,12 +52,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-            <Building2 className="h-6 w-6 text-primary-foreground" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 p-2">
+            <Image src="/icon-splace.png" alt="Splace Logo" width={32} height={32} className="h-8 w-8 object-contain" />
           </div>
           <div>
-            <CardTitle className="text-2xl">Masuk ke Akun</CardTitle>
-            <CardDescription>Masuk untuk mengelola tenant Anda</CardDescription>
+            <CardTitle className="text-2xl">Login to your account</CardTitle>
+            <CardDescription>Log in to start using Splace</CardDescription>
           </div>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -71,7 +72,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="email@perusahaan.com"
+                placeholder="email@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -83,29 +84,23 @@ export default function LoginPage() {
               <Input
                 id="password"
                 type="password"
-                placeholder="Masukkan password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={isLoading}
               />
             </div>
-            <div className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-md">
-              <p className="font-medium mb-1">Demo Login:</p>
-              <p>Admin: admin@platform.com</p>
-              <p>User: email apapun</p>
-              <p>Password: apapun</p>
-            </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Masuk
+              Log In
             </Button>
             <p className="text-sm text-muted-foreground">
-              Belum punya akun?{" "}
+              Don't have an account?{" "}
               <Link href="/register" className="text-primary hover:underline font-medium">
-                Daftar sekarang
+                Register now
               </Link>
             </p>
           </CardFooter>

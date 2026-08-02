@@ -113,7 +113,7 @@ export default function AdminTenantsPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {new Date(tenant.createdAt).toLocaleDateString("id-ID", {
+                      {new Date(tenant.createdAt).toLocaleDateString("en-US", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",

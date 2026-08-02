@@ -58,8 +58,8 @@ export default function CreateTenantPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Tenant Berhasil Dibuat</h1>
-            <p className="text-muted-foreground">Simpan API key Anda dengan aman</p>
+            <h1 className="text-2xl font-bold tracking-tight">Tenant Created Successfully</h1>
+            <p className="text-muted-foreground">Save your API key securely</p>
           </div>
         </div>
 
@@ -70,9 +70,9 @@ export default function CreateTenantPage() {
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
               </div>
               <div>
-                <CardTitle className="text-green-800">Onboarding Selesai!</CardTitle>
+                <CardTitle className="text-green-800">Onboarding Complete!</CardTitle>
                 <CardDescription className="text-green-700">
-                  Tenant "{tenantName}" telah berhasil dibuat
+                  Tenant "{tenantName}" has been successfully created
                 </CardDescription>
               </div>
             </div>
@@ -80,7 +80,7 @@ export default function CreateTenantPage() {
           <CardContent className="space-y-4">
             <div className="rounded-lg bg-background border p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Nama Tenant</span>
+                <span className="text-sm font-medium">Tenant Name</span>
                 <span className="text-sm">{tenantName}</span>
               </div>
             </div>
@@ -89,10 +89,10 @@ export default function CreateTenantPage() {
 
         <Alert variant="destructive" className="border-amber-200 bg-amber-50 text-amber-900 [&>svg]:text-amber-600">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Simpan API Key Anda!</AlertTitle>
+          <AlertTitle>Save Your API Key!</AlertTitle>
           <AlertDescription className="text-amber-800">
-            API key hanya ditampilkan SEKALI INI SAJA. Pastikan Anda menyimpannya di tempat yang aman.
-            Jika hilang, Anda harus melakukan rotate API key.
+            API key is displayed ONLY ONCE. Make sure to store it in a secure location.
+            If lost, you will need to rotate your API key.
           </AlertDescription>
         </Alert>
 
@@ -100,7 +100,7 @@ export default function CreateTenantPage() {
           <CardHeader>
             <CardTitle>API Key</CardTitle>
             <CardDescription>
-              Gunakan API key ini untuk mengakses API tenant Anda
+              Use this API key to access your tenant API
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -121,10 +121,10 @@ export default function CreateTenantPage() {
 
         <div className="flex gap-4">
           <Button variant="outline" asChild className="flex-1 bg-transparent">
-            <Link href="/dashboard/tenants">Lihat Daftar Tenant</Link>
+            <Link href="/dashboard/tenants">View Tenant List</Link>
           </Button>
           <Button asChild className="flex-1">
-            <Link href="/dashboard">Ke Dashboard</Link>
+            <Link href="/dashboard">Go to Dashboard</Link>
           </Button>
         </div>
       </div>
@@ -140,9 +140,9 @@ export default function CreateTenantPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Buat Tenant Baru</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Create New Tenant</h1>
           <p className="text-muted-foreground">
-            Buat dan konfigurasi tenant baru Anda
+            Create and configure your new tenant
           </p>
         </div>
       </div>
@@ -150,34 +150,34 @@ export default function CreateTenantPage() {
       <form onSubmit={handleSubmit}>
         <Card>
           <CardHeader>
-            <CardTitle>Informasi Tenant</CardTitle>
+            <CardTitle>Tenant Information</CardTitle>
             <CardDescription>
-              Masukkan nama untuk tenant baru Anda
+              Enter a name for your new tenant
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="name">Nama Tenant</Label>
+              <Label htmlFor="name">Tenant Name</Label>
               <Input
                 id="name"
-                placeholder="Contoh: My Store, My App, dll"
+                placeholder="e.g. My Store, My App, etc."
                 value={tenantName}
                 onChange={(e) => setTenantName(e.target.value)}
                 required
                 disabled={isLoading}
               />
               <p className="text-xs text-muted-foreground">
-                Nama ini akan digunakan untuk identifikasi tenant Anda
+                This name will be used to identify your tenant
               </p>
             </div>
 
             <Alert>
-              <AlertTitle>Apa yang akan dibuat?</AlertTitle>
+              <AlertTitle>What will be created?</AlertTitle>
               <AlertDescription>
-                Sistem akan secara otomatis membuat:
+                The system will automatically create:
                 <ul className="list-disc list-inside mt-2 space-y-1">
-                  <li>Schema database khusus untuk tenant</li>
-                  <li>API key untuk akses API</li>
+                  <li>Dedicated database schema for the tenant</li>
+                  <li>API key for API access</li>
                 </ul>
               </AlertDescription>
             </Alert>
@@ -192,11 +192,11 @@ export default function CreateTenantPage() {
             onClick={() => router.back()}
             disabled={isLoading}
           >
-            Batal
+            Cancel
           </Button>
           <Button type="submit" className="flex-1" disabled={isLoading || !tenantName}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isLoading ? "Membuat Tenant..." : "Buat Tenant"}
+            {isLoading ? "Creating Tenant..." : "Create Tenant"}
           </Button>
         </div>
       </form>

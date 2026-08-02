@@ -135,7 +135,7 @@ export default function ApiKeysPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">API Keys</h1>
-        <p className="text-muted-foreground">Kelola API key untuk semua tenant Anda</p>
+        <p className="text-muted-foreground">Manage API keys for all your tenants</p>
       </div>
 
       {/* Stats */}
@@ -147,27 +147,27 @@ export default function ApiKeysPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{tenants.length}</div>
-            <p className="text-xs text-muted-foreground">API key terdaftar</p>
+            <p className="text-xs text-muted-foreground">registered API keys</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">API Keys Aktif</CardTitle>
+            <CardTitle className="text-sm font-medium">Active API Keys</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{activeKeys}</div>
-            <p className="text-xs text-muted-foreground">sedang aktif</p>
+            <p className="text-xs text-muted-foreground">currently active</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">API Keys Tidak Aktif</CardTitle>
+            <CardTitle className="text-sm font-medium">Inactive API Keys</CardTitle>
             <XCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{tenants.length - activeKeys}</div>
-            <p className="text-xs text-muted-foreground">tidak aktif</p>
+            <p className="text-xs text-muted-foreground">inactive</p>
           </CardContent>
         </Card>
       </div>
@@ -176,9 +176,9 @@ export default function ApiKeysPage() {
       {Object.keys(newApiKeys).length > 0 && (
         <Alert variant="destructive" className="border-amber-200 bg-amber-50 text-amber-900 [&>svg]:text-amber-600">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>API Key Baru Dibuat!</AlertTitle>
+          <AlertTitle>New API Key Generated!</AlertTitle>
           <AlertDescription className="text-amber-800">
-            API key baru hanya ditampilkan SEKALI. Pastikan Anda menyimpannya dengan aman.
+            New API key is displayed ONLY ONCE. Make sure to save it securely.
           </AlertDescription>
         </Alert>
       )}
@@ -190,10 +190,10 @@ export default function ApiKeysPage() {
           <Card key={tenantId} className="border-green-200 bg-green-50/50">
             <CardHeader>
               <CardTitle className="text-green-800">
-                API Key Baru - {tenant?.name}
+                New API Key - {tenant?.name}
               </CardTitle>
               <CardDescription className="text-green-700">
-                Simpan API key ini dengan aman
+                Save this API key securely
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -221,16 +221,16 @@ export default function ApiKeysPage() {
       {/* API Keys Table */}
       <Card>
         <CardHeader>
-          <CardTitle>Daftar API Keys</CardTitle>
-          <CardDescription>Semua API key dari tenant Anda</CardDescription>
+          <CardTitle>API Key List</CardTitle>
+          <CardDescription>All API keys from your tenants</CardDescription>
         </CardHeader>
         <CardContent>
           {tenants.length === 0 ? (
             <div className="text-center py-12">
               <Key className="mx-auto h-12 w-12 text-muted-foreground/50" />
-              <h3 className="mt-4 text-lg font-medium">Belum ada API key</h3>
+              <h3 className="mt-4 text-lg font-medium">No API keys yet</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                Buat tenant terlebih dahulu untuk mendapatkan API key
+                Create a tenant first to get an API key
               </p>
             </div>
           ) : (
@@ -239,9 +239,9 @@ export default function ApiKeysPage() {
                 <TableRow>
                   <TableHead>Tenant</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Dibuat</TableHead>
-                  <TableHead>Diperbarui</TableHead>
-                  <TableHead className="text-right">Aksi</TableHead>
+                  <TableHead>Created At</TableHead>
+                  <TableHead>Updated At</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -268,12 +268,12 @@ export default function ApiKeysPage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={isActive ? "default" : "secondary"}>
-                          {isActive ? "Aktif" : "Tidak Aktif"}
+                          {isActive ? "Active" : "Inactive"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {apiKey
-                          ? new Date(apiKey.createdAt).toLocaleDateString("id-ID", {
+                          ? new Date(apiKey.createdAt).toLocaleDateString("en-US", {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
@@ -282,7 +282,7 @@ export default function ApiKeysPage() {
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {apiKey
-                          ? new Date(apiKey.updatedAt).toLocaleDateString("id-ID", {
+                          ? new Date(apiKey.updatedAt).toLocaleDateString("en-US", {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
@@ -322,8 +322,8 @@ export default function ApiKeysPage() {
                               <DialogHeader>
                                 <DialogTitle>Rotate API Key</DialogTitle>
                                 <DialogDescription>
-                                  Ini akan membuat API key baru untuk tenant "{tenant.name}" dan menonaktifkan API key lama.
-                                  API key baru hanya akan ditampilkan sekali.
+                                  This will generate a new API key for tenant "{tenant.name}" and deactivate the old one.
+                                  The new API key will only be shown once.
                                 </DialogDescription>
                               </DialogHeader>
                               <DialogFooter>
@@ -332,7 +332,7 @@ export default function ApiKeysPage() {
                                   disabled={isRotating}
                                 >
                                   {isRotating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                  {isRotating ? "Memproses..." : "Ya, Rotate Key"}
+                                  {isRotating ? "Processing..." : "Yes, Rotate Key"}
                                 </Button>
                               </DialogFooter>
                             </DialogContent>

@@ -4,6 +4,7 @@ import React from "react"
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import {
   Shield,
   Home,
@@ -53,7 +54,7 @@ export default function AdminLayout({
   const NavContent = () => (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2 border-b px-4">
-        <Shield className="h-6 w-6 text-primary" />
+        <Image src="/icon-splace.png" alt="Splace Logo" width={24} height={24} className="h-6 w-6 object-contain" />
         <span className="font-semibold text-lg">Admin Panel</span>
       </div>
       <nav className="flex-1 space-y-1 p-4">
@@ -85,7 +86,7 @@ export default function AdminLayout({
           onClick={handleLogout}
         >
           <LogOut className="mr-2 h-4 w-4" />
-          Keluar
+          Logout
         </Button>
       </div>
     </div>
@@ -95,8 +96,8 @@ export default function AdminLayout({
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30">
         <div className="flex flex-col items-center gap-4">
-          <Shield className="h-10 w-10 text-primary animate-pulse" />
-          <p className="text-muted-foreground">Memuat...</p>
+          <Image src="/icon-splace.png" alt="Splace Logo" width={40} height={40} className="h-10 w-10 object-contain animate-pulse" />
+          <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     )
@@ -127,7 +128,7 @@ export default function AdminLayout({
           </SheetContent>
         </Sheet>
         <div className="flex items-center gap-2">
-          <Shield className="h-5 w-5 text-primary" />
+          <Image src="/icon-splace.png" alt="Splace Logo" width={20} height={20} className="h-5 w-5 object-contain" />
           <span className="font-semibold">Admin Panel</span>
         </div>
       </header>

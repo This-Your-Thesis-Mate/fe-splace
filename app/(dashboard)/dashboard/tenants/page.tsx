@@ -121,7 +121,7 @@ export default function TenantsPage() {
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(tenant.createdAt).toLocaleDateString(
-                          "id-ID",
+                          "en-US",
                           {
                             day: "numeric",
                             month: "short",

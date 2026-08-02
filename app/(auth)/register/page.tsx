@@ -5,7 +5,8 @@ import React from "react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Building2, Loader2, CheckCircle2 } from "lucide-react"
+import Image from "next/image"
+import { Loader2, CheckCircle2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -40,12 +41,12 @@ export default function RegisterPage() {
     setError("")
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Password tidak cocok")
+      setError("Passwords do not match")
       return
     }
 
     if (formData.password.length < 6) {
-      setError("Password minimal 6 karakter")
+      setError("Password must be at least 6 characters")
       return
     }
 
@@ -62,10 +63,10 @@ export default function RegisterPage() {
       if (success) {
         setIsSuccess(true)
       } else {
-        setError("Registrasi gagal. Silakan coba lagi.")
+        setError("Registration failed. Please try again.")
       }
     } catch {
-      setError("Terjadi kesalahan. Silakan coba lagi.")
+      setError("An error occurred. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -80,15 +81,15 @@ export default function RegisterPage() {
               <CheckCircle2 className="h-8 w-8 text-green-600" />
             </div>
             <div>
-              <CardTitle className="text-2xl">Registrasi Berhasil!</CardTitle>
+              <CardTitle className="text-2xl">Registration Successful!</CardTitle>
               <CardDescription>
-                Akun Anda telah berhasil dibuat. Silakan login untuk melanjutkan.
+                Your account has been successfully created. Please log in to continue.
               </CardDescription>
             </div>
           </CardHeader>
           <CardFooter>
             <Button className="w-full" onClick={() => router.push("/login")}>
-              Ke Halaman Login
+              Go to Login Page
             </Button>
           </CardFooter>
         </Card>
@@ -100,13 +101,13 @@ export default function RegisterPage() {
     <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-4 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-            <Building2 className="h-6 w-6 text-primary-foreground" />
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 p-2">
+            <Image src="/icon-splace.png" alt="Splace Logo" width={32} height={32} className="h-8 w-8 object-contain" />
           </div>
           <div>
-            <CardTitle className="text-2xl">Daftar Akun Baru</CardTitle>
+            <CardTitle className="text-2xl">Create New Account</CardTitle>
             <CardDescription>
-              Daftarkan institusi Anda untuk mulai menggunakan platform
+              Register your institution to get started
             </CardDescription>
           </div>
         </CardHeader>
@@ -118,11 +119,11 @@ export default function RegisterPage() {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="name">Nama Institusi / Perusahaan</Label>
+              <Label htmlFor="name">Institution / Company Name</Label>
               <Input
                 id="name"
                 name="name"
-                placeholder="PT Contoh Indonesia"
+                placeholder="Example Corporation"
                 value={formData.name}
                 onChange={handleChange}
                 required
@@ -135,7 +136,7 @@ export default function RegisterPage() {
                 id="email"
                 name="email"
                 type="email"
-                placeholder="email@perusahaan.com"
+                placeholder="email@company.com"
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -148,7 +149,7 @@ export default function RegisterPage() {
                 id="password"
                 name="password"
                 type="password"
-                placeholder="Minimal 6 karakter"
+                placeholder="At least 6 characters"
                 value={formData.password}
                 onChange={handleChange}
                 required
@@ -156,12 +157,12 @@ export default function RegisterPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Konfirmasi Password</Label>
+              <Label htmlFor="confirmPassword">Confirm Password</Label>
               <Input
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
-                placeholder="Ulangi password"
+                placeholder="Repeat password"
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 required
@@ -170,12 +171,12 @@ export default function RegisterPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="address">
-                Alamat <span className="text-muted-foreground">(Opsional)</span>
+                Address <span className="text-muted-foreground">(Optional)</span>
               </Label>
               <Textarea
                 id="address"
                 name="address"
-                placeholder="Alamat kantor"
+                placeholder="Office address"
                 value={formData.address}
                 onChange={handleChange}
                 disabled={isLoading}
@@ -186,12 +187,12 @@ export default function RegisterPage() {
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Daftar
+              Register
             </Button>
             <p className="text-sm text-muted-foreground">
-              Sudah punya akun?{" "}
+              Already have an account?{" "}
               <Link href="/login" className="text-primary hover:underline font-medium">
-                Masuk di sini
+                Log in here
               </Link>
             </p>
           </CardFooter>

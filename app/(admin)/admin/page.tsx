@@ -8,30 +8,26 @@ import {
   Layers,
   ArrowRight,
   TrendingUp,
+  DollarSign,
+  Coins,
+  Zap,
 } from "lucide-react"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { getAllFeatures, getAllTenants, getAllUsers } from "@/lib/api-client"
-import { type Tenant } from "@/lib/types"
-
-
-
-interface AdminStats {
-  totalUsers: number
-  totalTenants: number
-  totalFeatures: number
-  averageTenantsPerUser: number
-}
+import { getAllFeatures, getAllTenants, getAllUsers, getAdminRevenueStats } from "@/lib/api-client"
+import { type Tenant, type RevenueStats } from "@/lib/types"
+import { formatCurrency, formatToken } from "@/lib/utils"
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<AdminStats>({
+  const [stats, setStats] = useState({
     totalUsers: 0,
     totalTenants: 0,
     totalFeatures: 0,
     averageTenantsPerUser: 0,
   })
+  const [revenueStats, setRevenueStats] = useState<RevenueStats | null>(null)
   const [recentTenants, setRecentTenants] = useState<Tenant[]>([])
   const [isLoading, setIsLoading] = useState(true)
 
@@ -39,19 +35,26 @@ export default function AdminDashboardPage() {
     const fetchData = async () => {
       try {
         setIsLoading(true)
-        const [users, tenants, features] = await Promise.all([
+        const [users, tenants, features, revenue] = await Promise.allSettled([
           getAllUsers(),
           getAllTenants(),
           getAllFeatures(),
+          getAdminRevenueStats(),
         ])
 
+        const usersList = users.status === "fulfilled" ? users.value : []
+        const tenantsList = tenants.status === "fulfilled" ? tenants.value : []
+        const featuresList = features.status === "fulfilled" ? features.value : []
+
         setStats({
-          totalUsers: users.length,
-          totalTenants: tenants.length,
-          totalFeatures: features.length,
-          averageTenantsPerUser: users.length > 0 ? tenants.length / users.length : 0,
+          totalUsers: usersList.length,
+          totalTenants: tenantsList.length,
+          totalFeatures: featuresList.length,
+          averageTenantsPerUser: usersList.length > 0 ? tenantsList.length / usersList.length : 0,
         })
-        setRecentTenants(tenants.slice(0, 5))
+
+        if (revenue.status === "fulfilled") setRevenueStats(revenue.value)
+        setRecentTenants(tenantsList.slice(0, 5))
       } catch (error) {
         console.error('Failed to fetch data:', error)
       } finally {
@@ -64,11 +67,20 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Admin Dashboard</h1>
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Admin Overview</h1>
+          <p className="text-muted-foreground">System-wide tenant, billing, and platform monitoring.</p>
+        </div>
+        <Button asChild>
+          <Link href="/admin/revenue">
+            <TrendingUp className="mr-2 h-4 w-4" />
+            View Revenue Analytics
+          </Link>
+        </Button>
       </div>
 
-      {/* Main Stats */}
+      {/* Financial & Platform KPIs */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -83,6 +95,20 @@ export default function AdminDashboardPage() {
             </p>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+            <DollarSign className="h-4 w-4 text-emerald-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-emerald-600">
+              {formatCurrency(revenueStats?.totalRevenue ?? 0)}
+            </div>
+            <p className="text-xs text-muted-foreground">confirmed payment volume</p>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Users</CardTitle>
@@ -90,9 +116,10 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalUsers}</div>
-            <p className="text-xs text-muted-foreground">users registered</p>
+            <p className="text-xs text-muted-foreground">platform accounts</p>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Features</CardTitle>
@@ -100,17 +127,7 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalFeatures}</div>
-            <p className="text-xs text-muted-foreground">features available</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Avg Tenants/User</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.averageTenantsPerUser.toFixed(1)}</div>
-            <p className="text-xs text-muted-foreground">per user</p>
+            <p className="text-xs text-muted-foreground">active microservices</p>
           </CardContent>
         </Card>
       </div>

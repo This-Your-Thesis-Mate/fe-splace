@@ -130,8 +130,10 @@ export default function AdminTenantsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
                           <DropdownMenuSeparator />
-                          <DropdownMenuItem>
-                            View
+                          <DropdownMenuItem asChild>
+                            <a href={`/admin/tenants/${tenant.id}`}>
+                              View Details & Billing
+                            </a>
                           </DropdownMenuItem>
                           <DropdownMenuItem>
                             Edit

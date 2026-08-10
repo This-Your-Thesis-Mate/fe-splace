@@ -22,7 +22,7 @@ interface ApiResponse<T> {
 /**
  * Make API request with automatic token handling
  */
-async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
+export async function apiCall<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
 
   // Get token from localStorage if available
@@ -271,3 +271,11 @@ export async function rotateApiKey(tenantId: string) {
     { method: "POST" },
   );
 }
+
+// Re-export Credit & Billing API services
+export * from "./api/credit";
+export * from "./api/top-up";
+export * from "./api/usage";
+export * from "./api/pricing";
+export * from "./api/revenue";
+

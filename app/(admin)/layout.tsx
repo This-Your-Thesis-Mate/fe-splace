@@ -14,6 +14,10 @@ import {
   Wallet,
   LogOut,
   Menu,
+  DollarSign,
+  CreditCard,
+  Tag,
+  TrendingUp,
 } from "lucide-react"
 
 import { useAuth } from "@/lib/auth-context"
@@ -21,11 +25,20 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 
-const navItems = [
-  { href: "/admin", label: "Dashboard", icon: Home },
+const overviewItems = [
+  { href: "/admin", label: "Overview", icon: Home },
+]
+
+const managementItems = [
   { href: "/admin/tenants", label: "Tenants", icon: Building2 },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/features", label: "Features", icon: Layers },
+  { href: "/admin/pricing", label: "Pricing", icon: Tag },
+]
+
+const billingItems = [
+  { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/revenue", label: "Revenue", icon: TrendingUp },
 ]
 
 export default function AdminLayout({
@@ -57,24 +70,79 @@ export default function AdminLayout({
         <Image src="/icon-splace.png" alt="Splace Logo" width={24} height={24} className="h-6 w-6 object-contain" />
         <span className="font-semibold text-lg">Admin Panel</span>
       </div>
-      <nav className="flex-1 space-y-1 p-4">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setSidebarOpen(false)}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              pathname === item.href
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
-          >
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <div className="flex-1 overflow-y-auto p-4 space-y-6">
+        <div>
+          <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            Overview
+          </p>
+          <nav className="space-y-1">
+            {overviewItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  pathname === item.href
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            Management
+          </p>
+          <nav className="space-y-1">
+            {managementItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href))
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div>
+          <p className="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+            Billing
+          </p>
+          <nav className="space-y-1">
+            {billingItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  pathname === item.href || pathname.startsWith(item.href)
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                )}
+              >
+                <item.icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
       <div className="border-t p-4">
         <div className="mb-3 px-3">
           <p className="text-sm font-medium truncate">{user?.name}</p>

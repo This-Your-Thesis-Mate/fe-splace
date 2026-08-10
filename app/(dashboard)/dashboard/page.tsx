@@ -18,32 +18,42 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-import { type Tenant } from "@/lib/types";
+import { type Tenant, type CreditBalance } from "@/lib/types";
 import { useAuth } from "@/lib/auth-context";
-import { getUserTenants } from "@/lib/api-client";
-
-
+import { getUserTenants, getCreditBalance, getUsageSummary } from "@/lib/api-client";
+import { CreditSummary } from "@/components/billing/CreditSummary";
+import { CreditBalanceCard } from "@/components/billing/CreditBalanceCard";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const [tenants, setTenants] = useState<Tenant[]>([]);
   const [activeApiKeys, setActiveApiKeys] = useState(0);
+  const [balance, setBalance] = useState<CreditBalance | null>(null);
+  const [totalTokens, setTotalTokens] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
+      setIsLoading(true);
       try {
-        const tenantsData = await getUserTenants();
-        setTenants(tenantsData);
-        // Note: API keys are managed per tenant in detail page
+        const [tenantsData, balanceData, usageSummary] = await Promise.allSettled([
+          getUserTenants(),
+          getCreditBalance(),
+          getUsageSummary(),
+        ]);
+
+        if (tenantsData.status === "fulfilled") setTenants(tenantsData.value);
+        if (balanceData.status === "fulfilled") setBalance(balanceData.value);
+        if (usageSummary.status === "fulfilled") setTotalTokens(usageSummary.value.totalTokens);
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
     fetchData();
   }, []);
-
-
 
   return (
     <div className="space-y-6">
@@ -52,53 +62,25 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-muted-foreground">Welcome back, {user?.name}</p>
         </div>
-        <Button asChild>
-          <Link href="/dashboard/tenants/create">
-            <Plus className="mr-2 h-4 w-4" />
-            Create New Tenant
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/credits">Credits Wallet</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/dashboard/tenants/create">
+              <Plus className="mr-2 h-4 w-4" />
+              Create New Tenant
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Tenant</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{tenants.length}</div>
-            <p className="text-xs text-muted-foreground">registered tenants</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Active API Keys
-            </CardTitle>
-            <Key className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{activeApiKeys}</div>
-            <p className="text-xs text-muted-foreground">
-              of {tenants.length} tenants
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Active Tenants</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{tenants.length}</div>
-            <p className="text-xs text-muted-foreground">
-              total tenants
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Credit KPI Cards */}
+      <CreditSummary
+        balanceData={balance}
+        totalTokens={totalTokens}
+        isLoading={isLoading}
+      />
 
       {/* Tenant List */}
       <Card>
